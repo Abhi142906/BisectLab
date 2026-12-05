@@ -1,0 +1,6 @@
+{
+  "name": "BisectLab — Socratic Binary Search Companion",
+  "description": "An interactive Socratic AI learning companion for mastering Binary Search step by step with progressive hints, strict backend state guardrails, and live streaming guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

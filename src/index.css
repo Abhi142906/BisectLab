@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant sepia (&:where(.theme-sepia, .theme-sepia *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-elevated: #f8fafc;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-code: #0f172a;
+  --ink-code: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --accent-primary: #1d4ed8;
+  --accent-primary-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --accent-ink: #1e40af;
+  --cta-dark-bg: #0f172a;
+  --cta-dark-hover: #1e293b;
+  --cta-dark-ink: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-elevated: #172033;
+  --bg-header: rgba(17, 24, 39, 0.92);
+  --bg-code: #020617;
+  --ink-code: #e2e8f0;
+  --border-subtle: #1f2937;
+  --border-strong: #334155;
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.16);
+  --accent-border: rgba(96, 165, 250, 0.35);
+  --accent-ink: #93c5fd;
+  --cta-dark-bg: #f8fafc;
+  --cta-dark-hover: #e2e8f0;
+  --cta-dark-ink: #0f172a;
+}
+
+.theme-sepia {
+  color-scheme: light;
+  --bg-canvas: #f5efe4;
+  --bg-surface: #fffdf7;
+  --bg-subtle: #ede4d3;
+  --bg-elevated: #f9f4ea;
+  --bg-header: rgba(255, 253, 247, 0.94);
+  --bg-code: #231d16;
+  --ink-code: #f8f2e7;
+  --border-subtle: #dfd4c0;
+  --border-strong: #c8b89d;
+  --ink-primary: #292117;
+  --ink-secondary: #4c3e2e;
+  --ink-muted: #72614c;
+  --accent-primary: #9a5512;
+  --accent-primary-hover: #7c430d;
+  --accent-soft: #f8ecd8;
+  --accent-border: #e5c699;
+  --accent-ink: #7c430d;
+  --cta-dark-bg: #292117;
+  --cta-dark-hover: #3e3223;
+  --cta-dark-ink: #fffdf7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-in {
+  animation: fadeSlideIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-slide-in {
+    animation: none;
+  }
+}
