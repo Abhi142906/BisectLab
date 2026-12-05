@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import express, { type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +32,9 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '.env.local') });
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const PORT = Number(process.env.PORT || 3000);
 const MAX_INPUT_LENGTH = 1500;
@@ -69,7 +72,7 @@ function mapGeminiError(err: unknown): { message: string; code: string } {
     return {
       code: 'RATE_LIMITED',
       message:
-        'Gemini API quota limit was reached. Please wait a moment and try again.',
+        'Gemini API free-tier quota limit was reached. Wait ~60 seconds for the rate limit to reset, or select a billing-enabled API key in Settings > Secrets for higher quota.',
     };
   }
   return {

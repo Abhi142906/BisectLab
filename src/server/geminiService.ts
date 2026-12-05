@@ -16,14 +16,23 @@ import {
   TutorMessageStreamExtractor,
 } from './streamParser';
 
-const MODEL_NAME = 'gemini-4-hydrogen';
+const DEFAULT_MODEL_NAME = 'gemini-4-hydrogen';
 const MAX_RETRIES = 2;
 
+function getModelName(): string {
+  return (process.env.GEMINI_MODEL || DEFAULT_MODEL_NAME).trim() || DEFAULT_MODEL_NAME;
+}
+
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const rawKey = (
+    process.env.GEMINI_API_KEY ??
+    process.env.GOOGLE_API_KEY ??
+    ''
+  ).trim();
+  const apiKey = rawKey === 'MY_GEMINI_API_KEY' ? '' : rawKey;
   if (!apiKey) {
     const err = new Error(
-      'GEMINI_API_KEY is not configured on the server. Add your Gemini API key in Settings > Secrets.',
+      'GEMINI_API_KEY is not configured on the server. Add your key in Settings > Secrets (AI Studio) or in your local .env file and restart the server.',
     );
     (err as Error & { code?: string }).code = 'MISSING_API_KEY';
     throw err;
@@ -42,7 +51,7 @@ function getGeminiClient(): GoogleGenAI {
 function isRetryableError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   const status = (err as { status?: number })?.status;
-  if (status && [429, 500, 502, 503, 504].includes(status)) return true;
+  if (status && [500, 502, 503, 504].includes(status)) return true;
   return /503|500|502|504|UNAVAILABLE|DEADLINE_EXCEEDED|ECONNRESET|fetch failed|overloaded/i.test(
     msg,
   );
@@ -121,8 +130,9 @@ export async function streamGeminiSocraticResponse(params: {
     let emittedAnyDelta = false;
 
     try {
+      const modelName = getModelName();
       const responseStream = await ai.models.generateContentStream({
-        model: MODEL_NAME,
+        model: modelName,
         contents: prompt,
         config: {
           systemInstruction: buildTutorSystemInstruction(nextState),
@@ -214,7 +224,7 @@ export async function streamGeminiSocraticResponse(params: {
       lastError = err;
       const errMsg = err instanceof Error ? err.message : String(err);
       console.error(
-        `[gemini:tutor] attempt ${attempt + 1} failed (${MODEL_NAME}):`,
+        `[gemini:tutor] attempt ${attempt + 1} failed (${getModelName()}):`,
         errMsg.slice(0, 300),
       );
       if (attempt < MAX_RETRIES && !emittedAnyDelta && isRetryableError(err)) {
@@ -365,8 +375,9 @@ export async function streamGeminiProblemSolver(params: {
     let emittedAnyDelta = false;
 
     try {
+      const modelName = getModelName();
       const responseStream = await ai.models.generateContentStream({
-        model: MODEL_NAME,
+        model: modelName,
         contents: prompt,
         config: {
           systemInstruction: SOLVER_SYSTEM_INSTRUCTION,
@@ -539,7 +550,7 @@ export async function streamGeminiProblemSolver(params: {
       lastError = err;
       const errMsg = err instanceof Error ? err.message : String(err);
       console.error(
-        `[gemini:solver] attempt ${attempt + 1} failed (${MODEL_NAME}):`,
+        `[gemini:solver] attempt ${attempt + 1} failed (${getModelName()}):`,
         errMsg.slice(0, 300),
       );
       if (attempt < MAX_RETRIES && !emittedAnyDelta && isRetryableError(err)) {
